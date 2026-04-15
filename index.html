@@ -703,23 +703,66 @@
     .ticker-item { font-size: 18px; }
   }
   @media (max-width: 560px) {
-    h1 { font-size: 40px; }
+    .container { padding: 0 16px; }
+    h1 { font-size: 36px; }
+    h2 { font-size: 28px; }
+    section { padding: 56px 0; }
+    .hero { padding: 40px 0 32px; }
     .hero-cta { flex-direction: column; align-items: stretch; }
     .hero-cta .btn { justify-content: center; }
-    .stats-row { grid-template-columns: 1fr; }
-    .problem-grid { grid-template-columns: 1fr 1fr; }
+    .hero-sub { font-size: 16px; }
+    .stats-row { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .problem-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .problem-card { padding: 20px 16px; }
+    .problem-big { font-size: 30px; }
     .tools-grid { grid-template-columns: 1fr 1fr; }
     .steps { grid-template-columns: 1fr; }
     .adv-grid { grid-template-columns: 1fr; }
     .footer-grid { grid-template-columns: 1fr; }
     .footer-bottom { flex-direction: column; gap: 10px; }
-    .service { padding: 32px 24px; }
+    .service { padding: 28px 20px; }
     .service-num { font-size: 36px; }
-    .form-card { padding: 28px 22px; }
-    .hero-visual { height: 320px; }
-    .dash-1 { width: 220px; }
-    .dash-2 { width: 200px; }
-    .dash-3 { width: 180px; top: 110px; }
+    .form-card { padding: 24px 18px; }
+    .price-hero { padding: 32px 20px; }
+    .value-copy .big-num { font-size: 56px; }
+    .chart { padding: 24px 20px; }
+    .chart-legend { flex-direction: column; gap: 6px; }
+    .section-head { margin-bottom: 36px; }
+
+    /* Hero visual: стековый layout вместо floating */
+    .hero-visual {
+      position: relative;
+      height: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 100%;
+    }
+    .dash-card {
+      position: static !important;
+      width: 100% !important;
+      animation: none !important;
+      top: auto !important; right: auto !important;
+      bottom: auto !important; left: auto !important;
+    }
+    .dash-1, .dash-2, .dash-3 { width: 100%; }
+
+    /* Nav */
+    .nav-inner { height: 56px; }
+    .logo { font-size: 17px; }
+    .lang button { padding: 6px 10px; font-size: 11px; }
+    .nav .btn { padding: 8px 14px; font-size: 12px; }
+
+    /* Ticker */
+    .ticker-item { font-size: 15px; }
+    .ticker { padding: 18px 0; }
+
+    /* Contact */
+    .contact-method { padding: 14px 16px; }
+    .cm-value { font-size: 13px; }
+
+    /* Footer */
+    .footer-brand p { font-size: 12px; }
   }
 
   .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
@@ -731,7 +774,7 @@
 <!-- ============ NAV ============ -->
 <nav class="nav">
   <div class="container nav-inner">
-    <a href="#" class="logo"><span class="logo-mark">P</span>PROJECTUM</a>
+    <a href="#" class="logo">PROJECTUM</a>
     <div class="nav-links">
       <a href="#about" data-i18n="nav.about">Компания</a>
       <a href="#services" data-i18n="nav.services">Услуги</a>
@@ -753,8 +796,7 @@
 <header class="hero">
   <div class="container hero-inner">
     <div>
-      <div class="eyebrow" data-i18n="hero.eyebrow">Казахстан · С 2026</div>
-      <h1 data-i18n="hero.title">Сроки. Бюджет.<br><span class="accent">Под контролем.</span></h1>
+<h1 data-i18n="hero.title">Сроки. Бюджет.<br><span class="accent">Под контролем.</span></h1>
       <p class="hero-sub" data-i18n="hero.sub">Профессиональное управление строительными проектами уровня крупнейших подрядчиков — для вашего объекта.</p>
       <div class="hero-cta">
         <a href="#contact" class="btn btn-primary btn-lg" data-i18n="hero.cta1">Консультация →</a>
@@ -1253,7 +1295,7 @@
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
-        <div class="logo"><span class="logo-mark">P</span>PROJECTUM</div>
+        <div class="logo">PROJECTUM</div>
         <p data-i18n="ft.tag">Профессиональное управление строительными проектами. Казахстан.</p>
       </div>
       <div class="footer-col">
@@ -1288,7 +1330,6 @@ const dict = {
   ru: {
     "nav.about": "Компания", "nav.services": "Услуги", "nav.tools": "Инструменты",
     "nav.method": "Процесс", "nav.contact": "Контакты", "nav.cta": "Связаться",
-    "hero.eyebrow": "Казахстан · С 2026",
     "hero.title": 'Сроки. Бюджет.<br><span class="accent">Под контролем.</span>',
     "hero.sub": "Профессиональное управление строительными проектами уровня крупнейших подрядчиков — для вашего объекта.",
     "hero.cta1": "Консультация →",
@@ -1376,7 +1417,6 @@ const dict = {
   kk: {
     "nav.about": "Компания", "nav.services": "Қызметтер", "nav.tools": "Құралдар",
     "nav.method": "Процесс", "nav.contact": "Байланыс", "nav.cta": "Байланысу",
-    "hero.eyebrow": "Қазақстан · 2026-дан",
     "hero.title": 'Мерзім. Бюджет.<br><span class="accent">Бақылауда.</span>',
     "hero.sub": "Ірі мердігерлер деңгейіндегі құрылыс жобаларын кәсіби басқару — сіздің нысаныңыз үшін.",
     "hero.cta1": "Кеңес алу →",
