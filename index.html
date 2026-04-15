@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PROJECTUM — Управление строительными проектами</title>
+<meta name="description" content="PROJECTUM — профессиональное управление строительными проектами в Казахстане. Primavera P6, Power BI, SharePoint." />
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f5f6f8;
+    --ink: #0a0a0a;
+    --ink-2: #1d1d1f;
+    --ink-3: #5a5c63;
+    --ink-4: #86868b;
+    --line: #e5e6e8;
+    --line-2: #eeeff1;
+    --accent: #0b2545;
+    --accent-2: #13315c;
+    --accent-soft: #eef2f8;
+    --warn: #c04a2e;
+    --success: #0d8057;
+    --radius: 16px;
+    --radius-sm: 12px;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Inter", Helvetica, Arial, sans-serif;
+    --maxw: 1280px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+  .container { max-width: var(--maxw); margin: 0 auto; padding: 0 32px; }
+
+  /* ===== NAV ===== */
+  .nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; letter-spacing: -0.02em; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 7px;
+    background: var(--accent);
+    display: grid; place-items: center;
+    color: #fff; font-weight: 800; font-size: 14px;
+  }
+  .nav-links { display: flex; gap: 36px; font-size: 14px; color: var(--ink-3); font-weight: 500; }
+  .nav-links a { transition: color .15s ease; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-right { display: flex; align-items: center; gap: 14px; }
+  .lang {
+    display: inline-flex; border: 1px solid var(--line); border-radius: 999px;
+    overflow: hidden; background: #fff;
+  }
+  .lang button {
+    background: transparent; border: 0; cursor: pointer;
+    padding: 7px 12px; color: var(--ink-4);
+    font-family: inherit; font-weight: 600; font-size: 12px;
+    letter-spacing: 0.02em; transition: all .15s ease;
+  }
+  .lang button.active { background: var(--accent); color: #fff; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 20px;
+    border-radius: 999px;
+    font-size: 14px; font-weight: 600; letter-spacing: -0.01em;
+    transition: all .18s ease;
+    cursor: pointer; border: 0;
+    font-family: inherit;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #08192f; transform: translateY(-1px); }
+  .btn-ghost { border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  .btn-ghost:hover { border-color: var(--ink); }
+  .btn-light { background: #fff; color: var(--accent); }
+  .btn-light:hover { transform: translateY(-1px); }
+  .btn-outline-light { border: 1px solid rgba(255,255,255,0.3); background: transparent; color: #fff; }
+  .btn-outline-light:hover { border-color: #fff; background: rgba(255,255,255,0.06); }
+  .nav .btn { padding: 9px 16px; font-size: 13px; }
+
+  /* ===== HERO ===== */
+  .hero { padding: 88px 0 72px; position: relative; overflow: hidden; }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(11,37,69,0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(11,37,69,0.05) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
+  }
+  .hero-inner { position: relative; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 64px; align-items: center; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--accent);
+    padding: 8px 14px; border-radius: 999px;
+    background: var(--accent-soft);
+    margin-bottom: 28px;
+  }
+  .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  h1 {
+    font-size: clamp(44px, 5.6vw, 76px);
+    line-height: 0.98;
+    letter-spacing: -0.038em;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 24px;
+  }
+  h1 .accent { color: var(--accent); }
+  .hero-sub {
+    font-size: 18px;
+    color: var(--ink-3);
+    max-width: 520px;
+    line-height: 1.5;
+    margin-bottom: 36px;
+  }
+  .hero-cta { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-lg { padding: 15px 24px; font-size: 15px; }
+
+  /* Hero visual: floating dashboard mock */
+  .hero-visual {
+    position: relative;
+    height: 440px;
+  }
+  .dash-card {
+    position: absolute;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 24px 60px rgba(11,37,69,0.12), 0 0 0 1px rgba(11,37,69,0.04);
+    padding: 20px 22px;
+  }
+  .dash-1 {
+    top: 0; right: 0;
+    width: 280px;
+    animation: float1 6s ease-in-out infinite;
+  }
+  .dash-2 {
+    bottom: 20px; left: 0;
+    width: 240px;
+    animation: float2 7s ease-in-out infinite;
+  }
+  .dash-3 {
+    top: 140px; right: 60px;
+    width: 220px;
+    animation: float1 8s ease-in-out infinite;
+    animation-delay: -2s;
+  }
+  @keyframes float1 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes float2 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+  .dash-label { font-size: 10px; color: var(--ink-4); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+  .dash-title { font-size: 13px; color: var(--ink-2); font-weight: 600; margin-bottom: 14px; }
+  .dash-bars { display: flex; align-items: flex-end; gap: 5px; height: 52px; }
+  .dash-bar { flex: 1; border-radius: 3px 3px 0 0; background: var(--accent-soft); position: relative; }
+  .dash-bar.fill { background: var(--accent); }
+  .dash-metric { display: flex; align-items: baseline; gap: 6px; }
+  .dash-big { font-size: 26px; font-weight: 700; letter-spacing: -0.025em; color: var(--ink); }
+  .dash-delta { font-size: 12px; font-weight: 600; color: var(--success); }
+  .dash-progress {
+    margin-top: 12px;
+    height: 6px; background: var(--line-2); border-radius: 999px; overflow: hidden;
+  }
+  .dash-progress span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+
+  /* ===== TICKER BAR (inverted strip) ===== */
+  .ticker {
+    background: var(--accent);
+    color: #fff;
+    padding: 28px 0;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    overflow: hidden;
+  }
+  .ticker-inner {
+    display: flex; gap: 48px;
+    animation: scroll 40s linear infinite;
+    white-space: nowrap;
+    width: max-content;
+  }
+  .ticker-item {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 22px; font-weight: 600; letter-spacing: -0.02em;
+  }
+  .ticker-item .dot { width: 6px; height: 6px; border-radius: 50%; background: #9fb8db; flex-shrink: 0; }
+  @keyframes scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* ===== SECTION SHELL ===== */
+  section { padding: 110px 0; }
+  .section-head { margin-bottom: 56px; max-width: 760px; }
+  .section-head.center { margin-left: auto; margin-right: auto; text-align: center; }
+  .section-tag {
+    display: inline-block;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 18px;
+  }
+  .section-tag::before { content: "— "; }
+  h2 {
+    font-size: clamp(34px, 4vw, 54px);
+    line-height: 1.05;
+    letter-spacing: -0.032em;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .section-sub {
+    margin-top: 18px;
+    font-size: 17px;
+    color: var(--ink-3);
+    line-height: 1.5;
+    max-width: 560px;
+  }
+  .center .section-sub { margin-left: auto; margin-right: auto; }
+
+  /* ===== ABOUT / FOUNDER ===== */
+  .about { background: var(--bg-soft); }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 64px;
+    align-items: center;
+  }
+  .founder-card {
+    background: #fff;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(11,37,69,0.08);
+  }
+  .founder-photo {
+    aspect-ratio: 4 / 5;
+    background: linear-gradient(135deg, #eef2f8 0%, #dbe3ef 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .founder-photo::after {
+    content: "PHOTO"; position: absolute; inset: 0;
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.2em;
+    color: #98a4b8;
+  }
+  .founder-photo img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .founder-meta { padding: 24px 26px 26px; }
+  .founder-name { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; }
+  .founder-role { font-size: 13px; color: var(--ink-4); font-weight: 500; }
+  .founder-badges { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+  .badge {
+    padding: 5px 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .about-copy h2 span { color: var(--accent); }
+  .about-sub { font-size: 17px; color: var(--ink-3); line-height: 1.55; margin: 22px 0 32px; max-width: 520px; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .stat-mini {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 22px 20px;
+  }
+  .stat-mini .num {
+    font-size: 32px; font-weight: 700; letter-spacing: -0.03em;
+    color: var(--accent); line-height: 1;
+    margin-bottom: 8px;
+  }
+  .stat-mini .lbl { font-size: 12px; color: var(--ink-3); line-height: 1.35; }
+
+  /* ===== PROBLEM (compact) ===== */
+  .problem-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .problem-card {
+    padding: 28px 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    transition: all .25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .problem-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--warn);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .35s ease;
+  }
+  .problem-card:hover::before { transform: scaleX(1); }
+  .problem-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(11,37,69,0.08);
+  }
+  .problem-big {
+    font-size: 38px; font-weight: 700; letter-spacing: -0.035em;
+    color: var(--warn); line-height: 1; margin-bottom: 16px;
+    display: flex; align-items: baseline; gap: 4px;
+  }
+  .problem-big .u { font-size: 16px; color: var(--ink-3); font-weight: 600; }
+  .problem-title {
+    font-size: 15px; font-weight: 600; letter-spacing: -0.01em;
+    color: var(--ink); line-height: 1.3;
+  }
+  .problem-small { font-size: 12px; color: var(--ink-4); margin-top: 6px; }
+
+  /* ===== VALUE (inverted) ===== */
+  .value {
+    background: var(--accent);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .value::before {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 72px 72px;
+    pointer-events: none;
+  }
+  .value .container { position: relative; }
+  .value .section-tag { color: #9fb8db; }
+  .value h2 { color: #fff; max-width: 760px; }
+  .value h2 span { color: #9fb8db; }
+
+  .value-viz {
+    margin-top: 72px;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .chart {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius);
+    padding: 36px;
+    backdrop-filter: blur(8px);
+  }
+  .chart-head {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 32px;
+  }
+  .chart-title { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #9fb8db; text-transform: uppercase; }
+  .chart-legend { display: flex; gap: 18px; font-size: 12px; color: #c8d5e8; }
+  .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+  .legend-dot.bad { background: #c04a2e; }
+  .legend-dot.good { background: #4fd1a8; }
+  .chart-body { position: relative; height: 200px; display: flex; align-items: flex-end; gap: 18px; }
+  .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .chart-bars { display: flex; gap: 4px; align-items: flex-end; height: 160px; width: 100%; justify-content: center; }
+  .chart-bars .b {
+    width: 18px; height: 100%; border-radius: 3px 3px 0 0;
+    background: rgba(255,255,255,0.08);
+    position: relative;
+  }
+  .chart-bars .b .fill {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(180deg, #c04a2e, #8f3520);
+    border-radius: 3px 3px 0 0;
+    animation: growBar 1.5s ease-out forwards;
+    height: 0;
+  }
+  .chart-bars .b.good .fill {
+    background: linear-gradient(180deg, #4fd1a8, #1f8a67);
+  }
+  @keyframes growBar {
+    from { height: 0; }
+    to { height: var(--h); }
+  }
+  .chart-col-label { font-size: 11px; color: #9fb8db; text-align: center; font-weight: 500; }
+
+  .value-copy { }
+  .value-copy .big-num {
+    font-size: 88px; font-weight: 700; letter-spacing: -0.04em;
+    line-height: 0.9; color: #fff; margin-bottom: 20px;
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  .value-copy .big-num .u { font-size: 28px; color: #9fb8db; font-weight: 600; }
+  .value-copy h3 { font-size: 22px; font-weight: 600; letter-spacing: -0.015em; color: #fff; margin-bottom: 14px; }
+  .value-copy p { font-size: 15px; color: #c8d5e8; line-height: 1.55; max-width: 420px; }
+
+  /* ===== SERVICES (compact, visual) ===== */
+  .services-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; flex-wrap: wrap; margin-bottom: 56px; }
+  .service-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .service {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 40px 36px;
+    position: relative;
+    transition: all .25s ease;
+  }
+  .service:hover { box-shadow: 0 20px 48px rgba(11,37,69,0.08); border-color: transparent; transform: translateY(-3px); }
+  .service-num {
+    position: absolute; top: 32px; right: 32px;
+    font-size: 48px; font-weight: 700; letter-spacing: -0.04em;
+    color: var(--line-2);
+    line-height: 1;
+  }
+  .service-label {
+    display: inline-block;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+    color: var(--accent); text-transform: uppercase;
+    padding: 6px 12px; background: var(--accent-soft); border-radius: 999px;
+    margin-bottom: 22px;
+  }
+  .service h3 { font-size: 24px; font-weight: 700; letter-spacing: -0.022em; color: var(--ink); margin-bottom: 12px; line-height: 1.15; }
+  .service > p { font-size: 14px; color: var(--ink-3); line-height: 1.55; margin-bottom: 22px; }
+  .service-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+  .service-list li {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; color: var(--ink-2); font-weight: 500;
+  }
+  .check {
+    flex-shrink: 0;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--accent-soft);
+    display: grid; place-items: center;
+    color: var(--accent);
+  }
+  .check svg { width: 9px; height: 9px; }
+
+  /* ===== TOOLS (icon grid, compact) ===== */
+  .tools { background: var(--bg-soft); }
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+  }
+  .tool {
+    padding: 28px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    transition: all .22s ease;
+    text-align: center;
+  }
+  .tool:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .tool-icon {
+    width: 52px; height: 52px;
+    background: var(--accent-soft);
+    border-radius: 12px;
+    display: grid; place-items: center;
+    color: var(--accent);
+    margin: 0 auto 16px;
+  }
+  .tool-name { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); margin-bottom: 4px; }
+  .tool-tag { font-size: 10px; color: var(--ink-4); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .tool.own { background: var(--accent); border-color: var(--accent); }
+  .tool.own .tool-icon { background: rgba(255,255,255,0.1); color: #fff; }
+  .tool.own .tool-name { color: #fff; }
+  .tool.own .tool-tag { color: #9fb8db; }
+
+  /* ===== METHODOLOGY ===== */
+  .method-track {
+    position: relative;
+    margin-top: 32px;
+  }
+  .method-line {
+    position: absolute;
+    top: 26px; left: 26px; right: 26px;
+    height: 2px;
+    background: var(--line);
+    z-index: 0;
+  }
+  .method-line::after {
+    content: ""; position: absolute; inset: 0;
+    background: var(--accent);
+    transform-origin: left;
+    animation: drawLine 2s ease-out forwards;
+    transform: scaleX(0);
+  }
+  @keyframes drawLine { to { transform: scaleX(1); } }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+  .step { text-align: center; padding: 0 8px; }
+  .step-circle {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: #fff; border: 2px solid var(--accent);
+    color: var(--accent);
+    display: grid; place-items: center;
+    font-size: 16px; font-weight: 700;
+    margin: 0 auto 22px;
+    position: relative;
+    transition: all .3s ease;
+  }
+  .step:hover .step-circle {
+    background: var(--accent); color: #fff;
+    transform: scale(1.08);
+    box-shadow: 0 0 20px rgba(11,37,69,0.25);
+  }
+  .step-label {
+    display: block;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+    color: var(--ink-4); text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .step-title { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); margin-bottom: 8px; }
+  .step-desc { font-size: 12px; color: var(--ink-3); line-height: 1.45; }
+
+  /* ===== ADVANTAGES (visual cards) ===== */
+  .adv { background: var(--bg-soft); }
+  .adv-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .adv-card {
+    padding: 32px 28px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    transition: all .25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .adv-card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(11,37,69,0.08); }
+  .adv-card.dark { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .adv-card.dark .adv-title { color: #fff; }
+  .adv-card.dark .adv-desc { color: #9fb8db; }
+  .adv-card.dark .adv-icon { background: rgba(255,255,255,0.1); color: #fff; }
+  .adv-icon {
+    width: 44px; height: 44px;
+    border-radius: 11px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid; place-items: center;
+    margin-bottom: 22px;
+  }
+  .adv-title { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); margin-bottom: 10px; }
+  .adv-desc { font-size: 13px; color: var(--ink-3); line-height: 1.5; }
+
+  /* ===== PRICING (big visual anchor) ===== */
+  .pricing { background: var(--bg); }
+  .price-hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+    padding: 64px;
+    background: linear-gradient(135deg, var(--accent) 0%, #1a3868 100%);
+    border-radius: 24px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .price-hero::before {
+    content: "";
+    position: absolute;
+    right: -40px; bottom: -60px;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.03);
+    pointer-events: none;
+  }
+  .price-hero-copy { position: relative; z-index: 1; }
+  .price-hero .section-tag { color: #9fb8db; }
+  .price-hero h2 { color: #fff; margin-bottom: 20px; }
+  .price-hero p { font-size: 16px; color: #c8d5e8; line-height: 1.55; max-width: 420px; }
+  .price-steps { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 20px; }
+  .price-step {
+    display: flex; align-items: flex-start; gap: 20px;
+    padding: 22px 24px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: var(--radius-sm);
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(8px);
+    transition: all .2s ease;
+  }
+  .price-step:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); }
+  .price-step-num {
+    font-size: 14px; font-weight: 700; color: #9fb8db;
+    min-width: 28px;
+    margin-top: 2px;
+  }
+  .price-step-title { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .price-step-desc { font-size: 13px; color: #9fb8db; line-height: 1.45; }
+
+  /* ===== CONTACT ===== */
+  .contact-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+  }
+  .contact-left h2 { margin-bottom: 20px; }
+  .contact-left p { font-size: 17px; color: var(--ink-3); line-height: 1.55; margin-bottom: 32px; max-width: 460px; }
+  .contact-methods { display: flex; flex-direction: column; gap: 10px; }
+  .contact-method {
+    display: flex; align-items: center; gap: 16px;
+    padding: 18px 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    transition: all .2s ease;
+  }
+  .contact-method:hover { border-color: var(--accent); transform: translateX(4px); }
+  .cm-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: var(--accent-soft); color: var(--accent);
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .cm-label { font-size: 11px; color: var(--ink-4); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+  .cm-value { font-size: 15px; color: var(--ink); font-weight: 600; margin-top: 2px; letter-spacing: -0.01em; }
+  .cm-arrow { margin-left: auto; color: var(--ink-4); }
+
+  .form-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 40px;
+    box-shadow: 0 24px 60px rgba(11,37,69,0.08);
+  }
+  .form-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .form-sub { font-size: 13px; color: var(--ink-3); margin-bottom: 26px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 11px; font-weight: 600; color: var(--ink-3); margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 13px 16px;
+    background: var(--bg-soft); border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-size: 14px; font-family: inherit; color: var(--ink);
+    transition: all .15s ease;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none; border-color: var(--accent); background: #fff;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .field textarea { resize: vertical; min-height: 80px; }
+  .form-card .btn-primary { width: 100%; justify-content: center; padding: 15px; margin-top: 8px; }
+  .form-note { font-size: 11px; color: var(--ink-4); margin-top: 14px; text-align: center; line-height: 1.45; }
+
+  /* ===== FOOTER ===== */
+  footer { background: #0a0a0a; color: #fff; padding: 64px 0 32px; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+  .footer-brand .logo { color: #fff; }
+  .footer-brand p { font-size: 13px; color: #86868b; line-height: 1.6; margin-top: 16px; max-width: 320px; }
+  .footer-col h4 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #86868b; margin-bottom: 16px; }
+  .footer-col a { display: block; font-size: 13px; color: #d0d1d3; margin-bottom: 10px; transition: color .15s ease; }
+  .footer-col a:hover { color: #fff; }
+  .footer-bottom {
+    padding-top: 28px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: #5a5c63;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 1100px) {
+    .tools-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 980px) {
+    .container { padding: 0 22px; }
+    .nav-links { display: none; }
+    section { padding: 72px 0; }
+    .hero { padding: 56px 0 48px; }
+    .hero-inner { grid-template-columns: 1fr; gap: 48px; }
+    .hero-visual { height: 360px; max-width: 420px; margin: 0 auto; }
+    .about-grid { grid-template-columns: 1fr; gap: 48px; }
+    .problem-grid { grid-template-columns: 1fr 1fr; }
+    .value-viz { grid-template-columns: 1fr; gap: 40px; }
+    .service-tabs { grid-template-columns: 1fr; }
+    .service-list { grid-template-columns: 1fr; }
+    .tools-grid { grid-template-columns: repeat(2, 1fr); }
+    .steps { grid-template-columns: 1fr 1fr; gap: 32px; }
+    .method-line { display: none; }
+    .adv-grid { grid-template-columns: 1fr 1fr; }
+    .price-hero { grid-template-columns: 1fr; gap: 40px; padding: 48px 32px; }
+    .contact-wrap { grid-template-columns: 1fr; gap: 48px; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+    .ticker-item { font-size: 18px; }
+  }
+  @media (max-width: 560px) {
+    h1 { font-size: 40px; }
+    .hero-cta { flex-direction: column; align-items: stretch; }
+    .hero-cta .btn { justify-content: center; }
+    .stats-row { grid-template-columns: 1fr; }
+    .problem-grid { grid-template-columns: 1fr 1fr; }
+    .tools-grid { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .adv-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .footer-bottom { flex-direction: column; gap: 10px; }
+    .service { padding: 32px 24px; }
+    .service-num { font-size: 36px; }
+    .form-card { padding: 28px 22px; }
+    .hero-visual { height: 320px; }
+    .dash-1 { width: 220px; }
+    .dash-2 { width: 200px; }
+    .dash-3 { width: 180px; top: 110px; }
+  }
+
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav">
+  <div class="container nav-inner">
+    <a href="#" class="logo"><span class="logo-mark">P</span>PROJECTUM</a>
+    <div class="nav-links">
+      <a href="#about" data-i18n="nav.about">Компания</a>
+      <a href="#services" data-i18n="nav.services">Услуги</a>
+      <a href="#tools" data-i18n="nav.tools">Инструменты</a>
+      <a href="#method" data-i18n="nav.method">Процесс</a>
+      <a href="#contact" data-i18n="nav.contact">Контакты</a>
+    </div>
+    <div class="nav-right">
+      <div class="lang">
+        <button data-lang="ru" class="active">RU</button>
+        <button data-lang="kk">ҚАЗ</button>
+      </div>
+      <a href="#contact" class="btn btn-primary" data-i18n="nav.cta">Связаться</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="container hero-inner">
+    <div>
+      <div class="eyebrow" data-i18n="hero.eyebrow">Казахстан · С 2026</div>
+      <h1 data-i18n="hero.title">Сроки. Бюджет.<br><span class="accent">Под контролем.</span></h1>
+      <p class="hero-sub" data-i18n="hero.sub">Профессиональное управление строительными проектами уровня крупнейших подрядчиков — для вашего объекта.</p>
+      <div class="hero-cta">
+        <a href="#contact" class="btn btn-primary btn-lg" data-i18n="hero.cta1">Консультация →</a>
+        <a href="https://wa.me/77710720063" target="_blank" class="btn btn-ghost btn-lg">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          WhatsApp
+        </a>
+      </div>
+    </div>
+
+    <!-- Hero visual: floating dashboard mockups -->
+    <div class="hero-visual">
+      <div class="dash-card dash-1">
+        <div class="dash-label">Power BI · Сроки</div>
+        <div class="dash-title" data-i18n="dash.1">Прогресс проекта</div>
+        <div class="dash-bars">
+          <div class="dash-bar fill" style="height:40%"></div>
+          <div class="dash-bar fill" style="height:65%"></div>
+          <div class="dash-bar fill" style="height:80%"></div>
+          <div class="dash-bar fill" style="height:95%"></div>
+          <div class="dash-bar" style="height:55%"></div>
+          <div class="dash-bar" style="height:70%"></div>
+          <div class="dash-bar" style="height:45%"></div>
+        </div>
+        <div class="dash-progress" style="margin-top:16px"><span style="width:72%"></span></div>
+      </div>
+      <div class="dash-card dash-3">
+        <div class="dash-label">Бюджет</div>
+        <div class="dash-metric">
+          <div class="dash-big">₸ 4,8 млрд</div>
+        </div>
+        <div class="dash-delta">↓ 2,3% под план</div>
+        <div class="dash-progress" style="margin-top:14px"><span style="width:58%"></span></div>
+      </div>
+      <div class="dash-card dash-2">
+        <div class="dash-label">Primavera P6</div>
+        <div class="dash-title" data-i18n="dash.2">Критический путь</div>
+        <div style="display:flex;gap:6px;align-items:center;margin-top:4px">
+          <div style="flex:1;height:8px;background:var(--line-2);border-radius:4px;overflow:hidden"><div style="width:85%;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:4px"></div></div>
+          <span style="font-size:12px;font-weight:700;color:var(--accent)">85%</span>
+        </div>
+        <div style="margin-top:12px;font-size:11px;color:var(--ink-4)" data-i18n="dash.3">12 из 14 этапов в срок</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ TICKER ============ -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">Primavera P6 <span class="dot"></span></span>
+    <span class="ticker-item">Power BI <span class="dot"></span></span>
+    <span class="ticker-item">SharePoint <span class="dot"></span></span>
+    <span class="ticker-item">MS Project <span class="dot"></span></span>
+    <span class="ticker-item">PMO <span class="dot"></span></span>
+    <span class="ticker-item" data-i18n="tkr.1">Контроль сроков <span class="dot"></span></span>
+    <span class="ticker-item" data-i18n="tkr.2">Контроль бюджета <span class="dot"></span></span>
+    <span class="ticker-item" data-i18n="tkr.3">Управление рисками <span class="dot"></span></span>
+    <!-- duplicate for seamless loop -->
+    <span class="ticker-item">Primavera P6 <span class="dot"></span></span>
+    <span class="ticker-item">Power BI <span class="dot"></span></span>
+    <span class="ticker-item">SharePoint <span class="dot"></span></span>
+    <span class="ticker-item">MS Project <span class="dot"></span></span>
+    <span class="ticker-item">PMO <span class="dot"></span></span>
+    <span class="ticker-item" data-i18n="tkr.1b">Контроль сроков <span class="dot"></span></span>
+    <span class="ticker-item" data-i18n="tkr.2b">Контроль бюджета <span class="dot"></span></span>
+    <span class="ticker-item" data-i18n="tkr.3b">Управление рисками <span class="dot"></span></span>
+  </div>
+</div>
+
+<!-- ============ ABOUT / FOUNDER ============ -->
+<section class="about" id="about">
+  <div class="container about-grid">
+    <div class="founder-card reveal" style="position:relative;">
+      <div style="position:absolute;top:-20px;right:-20px;width:80px;height:80px;border:3px solid var(--accent-soft);border-radius:50%;z-index:2;opacity:0.6;"></div>
+      <div style="position:absolute;bottom:-16px;left:-16px;width:56px;height:56px;border:3px solid var(--accent-soft);border-radius:50%;z-index:2;opacity:0.4;"></div>
+      <div class="founder-photo">
+        <img src="assets/founder.jpg" alt="Даулет Аусагитов" onerror="this.style.display='none'">
+      </div>
+      <div class="founder-meta">
+        <div class="founder-name">Даулет Аусагитов</div>
+        <div class="founder-role" data-i18n="founder.role">Основатель, PMO-эксперт</div>
+      </div>
+    </div>
+
+    <div class="about-copy reveal">
+      <div class="section-tag" data-i18n="about.tag">О компании</div>
+      <h2 data-i18n="about.title">Опыт крупнейших строек — <span>для вашего объекта.</span></h2>
+      <p class="about-sub" data-i18n="about.sub">10+ лет управления проектами в крупнейшей строительной компании Казахстана и Центральной Азии — единственной из списка ENR Top 250 Global Contractors.</p>
+
+      <div class="stats-row">
+        <div class="stat-mini">
+          <div class="num">10+</div>
+          <div class="lbl" data-i18n="stat.1">лет опыта PMO</div>
+        </div>
+        <div class="stat-mini">
+          <div class="num">37%</div>
+          <div class="lbl" data-i18n="stat.2">проектов досрочно</div>
+        </div>
+        <div class="stat-mini">
+          <div class="num">ENR 250</div>
+          <div class="lbl" data-i18n="stat.3">опыт мирового уровня</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROBLEM ============ -->
+<section id="problem">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-tag" data-i18n="prob.tag">Без управления</div>
+      <h2 data-i18n="prob.title">Что происходит с проектами<br>без профессионального PMO.</h2>
+    </div>
+
+    <div class="problem-grid">
+      <div class="problem-card reveal">
+        <div class="problem-big">+40<span class="u">%</span></div>
+        <div class="problem-title" data-i18n="prob.1">к срокам</div>
+        <div class="problem-small" data-i18n="prob.1s">Ошибки планирования</div>
+      </div>
+      <div class="problem-card reveal">
+        <div class="problem-big">+25<span class="u">%</span></div>
+        <div class="problem-title" data-i18n="prob.2">к бюджету</div>
+        <div class="problem-small" data-i18n="prob.2s">Нет контроля себестоимости</div>
+      </div>
+      <div class="problem-card reveal">
+        <div class="problem-big">3<span class="u">+</span></div>
+        <div class="problem-title" data-i18n="prob.3">объектов = хаос</div>
+        <div class="problem-small" data-i18n="prob.3s">Потеря управления</div>
+      </div>
+      <div class="problem-card reveal">
+        <div class="problem-big">0<span class="u">%</span></div>
+        <div class="problem-title" data-i18n="prob.4">прозрачности</div>
+        <div class="problem-small" data-i18n="prob.4s">Устные отчёты</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Visual transition -->
+<div style="text-align:center;padding:32px 0;background:linear-gradient(180deg,#fff 0%,var(--accent) 100%);">
+  <svg width="48" height="48" viewBox="0 0 48 48" fill="none" style="animation:bounce 2s ease-in-out infinite;">
+    <circle cx="24" cy="24" r="24" fill="rgba(255,255,255,0.15)"/>
+    <path d="M16 20l8 8 8-8" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <style>@keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }</style>
+</div>
+
+<!-- ============ VALUE (inverted with chart) ============ -->
+<section class="value">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-tag" data-i18n="val.tag">С PROJECTUM</div>
+      <h2 data-i18n="val.title">Сроки сокращаются.<br><span>Бюджет сохраняется.</span></h2>
+    </div>
+
+    <div class="value-viz">
+      <div class="chart reveal">
+        <div class="chart-head">
+          <div class="chart-title" data-i18n="chart.title">Сравнение: до и после PMO</div>
+          <div class="chart-legend">
+            <span><span class="legend-dot bad"></span><span data-i18n="chart.bad">Без PMO</span></span>
+            <span><span class="legend-dot good"></span><span data-i18n="chart.good">С PMO</span></span>
+          </div>
+        </div>
+        <div class="chart-body">
+          <div class="chart-col">
+            <div class="chart-bars">
+              <div class="b"><span class="fill" style="--h:85%"></span></div>
+              <div class="b good"><span class="fill" style="--h:58%"></span></div>
+            </div>
+            <div class="chart-col-label" data-i18n="chart.l1">Сроки</div>
+          </div>
+          <div class="chart-col">
+            <div class="chart-bars">
+              <div class="b"><span class="fill" style="--h:75%"></span></div>
+              <div class="b good"><span class="fill" style="--h:52%"></span></div>
+            </div>
+            <div class="chart-col-label" data-i18n="chart.l2">Бюджет</div>
+          </div>
+          <div class="chart-col">
+            <div class="chart-bars">
+              <div class="b"><span class="fill" style="--h:30%"></span></div>
+              <div class="b good"><span class="fill" style="--h:92%"></span></div>
+            </div>
+            <div class="chart-col-label" data-i18n="chart.l3">Прозрачность</div>
+          </div>
+          <div class="chart-col">
+            <div class="chart-bars">
+              <div class="b"><span class="fill" style="--h:45%"></span></div>
+              <div class="b good"><span class="fill" style="--h:88%"></span></div>
+            </div>
+            <div class="chart-col-label" data-i18n="chart.l4">Качество</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="value-copy reveal">
+        <div class="big-num">50–60<span class="u">млн ₸</span></div>
+        <h3 data-i18n="val.h3">Экономия на одном проекте</h3>
+        <p data-i18n="val.p">Сокращение сроков строительства на 2 месяца экономит 50–60 млн тенге накладных расходов — до 2% от стоимости объекта.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SERVICES ============ -->
+<section id="services">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-tag" data-i18n="serv.tag">Услуги</div>
+      <h2 data-i18n="serv.title">Два формата работы.</h2>
+    </div>
+
+    <div class="service-tabs">
+      <div class="service reveal">
+        <div class="service-num">01</div>
+        <div class="service-label" data-i18n="serv.1.label">Аутсорс PMO</div>
+        <h3 data-i18n="serv.1.t">Полное управление проектом</h3>
+        <p data-i18n="serv.1.d">Берём ваш проект под ключ. Сроки, бюджет, отчётность, оптимизация.</p>
+        <ul class="service-list">
+          <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span data-i18n="serv.1.l1">ГПР и план техники</span></li>
+          <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span data-i18n="serv.1.l2">Контроль сроков</span></li>
+          <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span data-i18n="serv.1.l3">Контроль бюджета</span></li>
+          <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span data-i18n="serv.1.l4">Дэшборд Power BI</span></li>
+          <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span data-i18n="serv.1.l5">Технадзор</span></li>
+          <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span data-i18n="serv.1.l6">Управление рисками</span></li>
+        </ul>
+      </div>
+
+      <div class="service reveal">
+        <div class="service-num">02</div>
+        <div class="service-label" data-i18n="serv.2.label">Консалтинг + внедрение</div>
+        <h3 data-i18n="serv.2.t">Построение PMO у вас</h3>
+        <p data-i18n="serv.2.d">Внедряем инструменты, обучаем команду, передаём компетенцию.</p>
+        <ul class="service-list">
+          <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span data-i18n="serv.2.l1">Аудит системы</span></li>
+          <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span data-i18n="serv.2.l2">Внедрение Primavera</span></li>
+          <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span data-i18n="serv.2.l3">Обучение команды</span></li>
+          <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span data-i18n="serv.2.l4">Регламенты и шаблоны</span></li>
+          <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span data-i18n="serv.2.l5">Power BI дэшборды</span></li>
+          <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span data-i18n="serv.2.l6">База уроков PMO</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Visual accent divider -->
+<div style="display:flex;justify-content:center;gap:8px;padding:8px 0;background:var(--bg);">
+  <span style="width:6px;height:6px;border-radius:50%;background:var(--line);"></span>
+  <span style="width:24px;height:6px;border-radius:999px;background:var(--accent);"></span>
+  <span style="width:6px;height:6px;border-radius:50%;background:var(--line);"></span>
+</div>
+
+<!-- ============ TOOLS ============ -->
+<section class="tools" id="tools">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-tag" data-i18n="tools.tag">Стек</div>
+      <h2 data-i18n="tools.title">Мировые инструменты<br>+ свои разработки.</h2>
+    </div>
+
+    <div class="tools-grid">
+      <div class="tool reveal">
+        <div class="tool-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <div class="tool-name">Primavera P6</div>
+        <div class="tool-tag" data-i18n="tool.1">Планирование</div>
+      </div>
+      <div class="tool reveal">
+        <div class="tool-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="13" width="3" height="5"/><rect x="12" y="9" width="3" height="9"/><rect x="17" y="6" width="3" height="12"/></svg></div>
+        <div class="tool-name">Power BI</div>
+        <div class="tool-tag" data-i18n="tool.2">Аналитика</div>
+      </div>
+      <div class="tool reveal">
+        <div class="tool-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+        <div class="tool-name">MS Project</div>
+        <div class="tool-tag" data-i18n="tool.3">Графики</div>
+      </div>
+      <div class="tool reveal">
+        <div class="tool-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg></div>
+        <div class="tool-name">SharePoint</div>
+        <div class="tool-tag" data-i18n="tool.4">Документы</div>
+      </div>
+      <div class="tool own reveal">
+        <div class="tool-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h5"/></svg></div>
+        <div class="tool-name" data-i18n="tool.5">Калькулятор ГПР</div>
+        <div class="tool-tag" data-i18n="tool.5.tag">★ Наше</div>
+      </div>
+      <div class="tool own reveal">
+        <div class="tool-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 17H3V5h10v12M13 9h4l4 4v4h-2"/></svg></div>
+        <div class="tool-name" data-i18n="tool.6">Калькулятор техники</div>
+        <div class="tool-tag" data-i18n="tool.6.tag">★ Наше</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ METHODOLOGY ============ -->
+<section id="method">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-tag" data-i18n="m.tag">Процесс</div>
+      <h2 data-i18n="m.title">5 шагов от хаоса<br>к контролю.</h2>
+    </div>
+
+    <div class="method-track">
+      <div class="method-line"></div>
+      <div class="steps">
+        <div class="step reveal">
+          <div class="step-circle">01</div>
+          <span class="step-label">AUDIT</span>
+          <div class="step-title" data-i18n="m.1.t">Аудит</div>
+          <div class="step-desc" data-i18n="m.1.d">Оценка проекта, ресурсов, рисков</div>
+        </div>
+        <div class="step reveal">
+          <div class="step-circle">02</div>
+          <span class="step-label">PLAN</span>
+          <div class="step-title" data-i18n="m.2.t">План</div>
+          <div class="step-desc" data-i18n="m.2.d">ГПР, бюджет, ВДЦ</div>
+        </div>
+        <div class="step reveal">
+          <div class="step-circle">03</div>
+          <span class="step-label">DEPLOY</span>
+          <div class="step-title" data-i18n="m.3.t">Внедрение</div>
+          <div class="step-desc" data-i18n="m.3.d">Primavera, Power BI, SharePoint</div>
+        </div>
+        <div class="step reveal">
+          <div class="step-circle">04</div>
+          <span class="step-label">CONTROL</span>
+          <div class="step-title" data-i18n="m.4.t">Контроль</div>
+          <div class="step-desc" data-i18n="m.4.d">Еженедельный мониторинг</div>
+        </div>
+        <div class="step reveal">
+          <div class="step-circle">05</div>
+          <span class="step-label">REPORT</span>
+          <div class="step-title" data-i18n="m.5.t">Отчётность</div>
+          <div class="step-desc" data-i18n="m.5.d">Дэшборд, аналитика, прогноз</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ADVANTAGES ============ -->
+<section class="adv">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-tag" data-i18n="adv.tag">Преимущества</div>
+      <h2 data-i18n="adv.title">Почему PROJECTUM.</h2>
+    </div>
+
+    <div class="adv-grid">
+      <div class="adv-card reveal">
+        <div class="adv-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="adv-title" data-i18n="adv.1.t">10+ лет практики</div>
+        <div class="adv-desc" data-i18n="adv.1.d">В крупнейшей стройкомпании Казахстана и ЦА.</div>
+      </div>
+      <div class="adv-card dark reveal">
+        <div class="adv-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+        <div class="adv-title" data-i18n="adv.2.t">Мировые стандарты</div>
+        <div class="adv-desc" data-i18n="adv.2.d">Primavera, Power BI, SharePoint.</div>
+      </div>
+      <div class="adv-card reveal">
+        <div class="adv-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+        <div class="adv-title" data-i18n="adv.3.t">Свои калькуляторы</div>
+        <div class="adv-desc" data-i18n="adv.3.d">Уникальные инструменты ГПР и техники.</div>
+      </div>
+      <div class="adv-card reveal">
+        <div class="adv-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <div class="adv-title" data-i18n="adv.4.t">Экономия 50–60 млн</div>
+        <div class="adv-desc" data-i18n="adv.4.d">На одном проекте за счёт сроков.</div>
+      </div>
+      <div class="adv-card reveal">
+        <div class="adv-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <div class="adv-title" data-i18n="adv.5.t">Полная прозрачность</div>
+        <div class="adv-desc" data-i18n="adv.5.d">Дэшборд в реальном времени.</div>
+      </div>
+      <div class="adv-card dark reveal">
+        <div class="adv-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 0 0-8-8z"/></svg></div>
+        <div class="adv-title" data-i18n="adv.6.t">Знание рынка КЗ</div>
+        <div class="adv-desc" data-i18n="adv.6.d">Климат, логистика, подрядчики.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING / CTA ============ -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="price-hero reveal">
+      <div class="price-hero-copy">
+        <div class="section-tag" data-i18n="price.tag">Начните с бесплатного</div>
+        <h2 data-i18n="price.title">Бесплатный аудит вашего проекта.</h2>
+        <p data-i18n="price.sub">Проведём первичную оценку, дадим своё экспертное мнение по срокам и бюджету. Стоимость услуг — индивидуально под масштаб и задачу.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:32px;">
+          <a href="#contact" class="btn btn-light" data-i18n="price.cta1">Получить бесплатный аудит →</a>
+          <a href="https://wa.me/77710720063" target="_blank" class="btn btn-outline-light">WhatsApp</a>
+        </div>
+      </div>
+      <div class="price-steps">
+        <div class="price-step">
+          <div class="price-step-num">01</div>
+          <div class="price-step-text">
+            <div class="price-step-title" data-i18n="price.s1.t">Бесплатная консультация</div>
+            <div class="price-step-desc" data-i18n="price.s1.d">Обсудим ваш проект, оценим задачу</div>
+          </div>
+        </div>
+        <div class="price-step">
+          <div class="price-step-num">02</div>
+          <div class="price-step-text">
+            <div class="price-step-title" data-i18n="price.s2.t">Экспертный аудит</div>
+            <div class="price-step-desc" data-i18n="price.s2.d">Анализ проекта, рисков, конкретные рекомендации</div>
+          </div>
+        </div>
+        <div class="price-step">
+          <div class="price-step-num">03</div>
+          <div class="price-step-text">
+            <div class="price-step-title" data-i18n="price.s3.t">Индивидуальное предложение</div>
+            <div class="price-step-desc" data-i18n="price.s3.d">Стоимость под ваш масштаб и задачу</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact">
+  <div class="container contact-wrap">
+    <div class="contact-left reveal">
+      <div class="section-tag" data-i18n="cnt.tag">Контакты</div>
+      <h2 data-i18n="cnt.title">Обсудим<br>ваш проект.</h2>
+      <p data-i18n="cnt.sub">Первичная консультация — бесплатно. Перезвоним в течение рабочего дня.</p>
+
+      <div class="contact-methods">
+        <a href="https://wa.me/77710720063" target="_blank" class="contact-method">
+          <div class="cm-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></div>
+          <div>
+            <div class="cm-label">WhatsApp</div>
+            <div class="cm-value">+7 771 072 0063</div>
+          </div>
+          <svg class="cm-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a href="tel:+77710720063" class="contact-method">
+          <div class="cm-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+          <div>
+            <div class="cm-label" data-i18n="cnt.call">Звонок</div>
+            <div class="cm-value">+7 771 072 0063</div>
+          </div>
+          <svg class="cm-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a href="mailto:info@projectum.kz" class="contact-method">
+          <div class="cm-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+          <div>
+            <div class="cm-label">Email</div>
+            <div class="cm-value">info@projectum.kz</div>
+          </div>
+          <svg class="cm-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="form-card reveal">
+      <div class="form-title" data-i18n="form.title">Оставить заявку</div>
+      <div class="form-sub" data-i18n="form.sub">Ответим в течение рабочего дня</div>
+      <div class="field">
+        <label data-i18n="form.name">Имя</label>
+        <input type="text" placeholder="Айдар">
+      </div>
+      <div class="field">
+        <label data-i18n="form.phone">Телефон</label>
+        <input type="tel" placeholder="+7 ___ ___ __ __">
+      </div>
+      <div class="field">
+        <label data-i18n="form.type">Тип проекта</label>
+        <select>
+          <option data-i18n="form.t1">Жилой комплекс</option>
+          <option data-i18n="form.t2">Коммерческая недвижимость</option>
+          <option data-i18n="form.t3">Промышленный объект</option>
+          <option data-i18n="form.t4">Частный объект</option>
+          <option data-i18n="form.t5">Гос. объект</option>
+          <option data-i18n="form.t6">Другое</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="submitForm()" data-i18n="form.submit">Отправить →</button>
+      <div class="form-note" data-i18n="form.note">Согласие на обработку персональных данных</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo"><span class="logo-mark">P</span>PROJECTUM</div>
+        <p data-i18n="ft.tag">Профессиональное управление строительными проектами. Казахстан.</p>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="ft.nav">Навигация</h4>
+        <a href="#about" data-i18n="nav.about">Компания</a>
+        <a href="#services" data-i18n="nav.services">Услуги</a>
+        <a href="#tools" data-i18n="nav.tools">Инструменты</a>
+        <a href="#method" data-i18n="nav.method">Процесс</a>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="ft.contacts">Контакты</h4>
+        <a href="tel:+77710720063">+7 771 072 0063</a>
+        <a href="mailto:info@projectum.kz">info@projectum.kz</a>
+        <a href="https://wa.me/77710720063">WhatsApp</a>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="ft.office">Офис</h4>
+        <a data-i18n="ft.city">Астана, Казахстан</a>
+        <a data-i18n="ft.year">Основано в 2026</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 PROJECTUM</div>
+      <div data-i18n="ft.rights">Все права защищены</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ============ i18n ============
+const dict = {
+  ru: {
+    "nav.about": "Компания", "nav.services": "Услуги", "nav.tools": "Инструменты",
+    "nav.method": "Процесс", "nav.contact": "Контакты", "nav.cta": "Связаться",
+    "hero.eyebrow": "Казахстан · С 2026",
+    "hero.title": 'Сроки. Бюджет.<br><span class="accent">Под контролем.</span>',
+    "hero.sub": "Профессиональное управление строительными проектами уровня крупнейших подрядчиков — для вашего объекта.",
+    "hero.cta1": "Консультация →",
+    "dash.1": "Прогресс проекта",
+    "dash.2": "Критический путь",
+    "dash.3": "12 из 14 этапов в срок",
+    "tkr.1": "Контроль сроков", "tkr.2": "Контроль бюджета", "tkr.3": "Управление рисками",
+    "tkr.1b": "Контроль сроков", "tkr.2b": "Контроль бюджета", "tkr.3b": "Управление рисками",
+    "founder.role": "Основатель, PMO-эксперт",
+    "about.tag": "О компании",
+    "about.title": 'Опыт крупнейших строек — <span>для вашего объекта.</span>',
+    "about.sub": "10+ лет управления проектами в крупнейшей строительной компании Казахстана и Центральной Азии — единственной из списка ENR Top 250 Global Contractors.",
+    "stat.1": "лет опыта PMO", "stat.2": "проектов досрочно", "stat.3": "опыт мирового уровня",
+    "prob.tag": "Без управления",
+    "prob.title": "Что происходит с проектами<br>без профессионального PMO.",
+    "prob.1": "к срокам", "prob.1s": "Ошибки планирования",
+    "prob.2": "к бюджету", "prob.2s": "Нет контроля себестоимости",
+    "prob.3": "объектов = хаос", "prob.3s": "Потеря управления",
+    "prob.4": "прозрачности", "prob.4s": "Устные отчёты",
+    "val.tag": "С PROJECTUM",
+    "val.title": 'Сроки сокращаются.<br><span>Бюджет сохраняется.</span>',
+    "chart.title": "Сравнение: до и после PMO",
+    "chart.bad": "Без PMO", "chart.good": "С PMO",
+    "chart.l1": "Сроки", "chart.l2": "Бюджет", "chart.l3": "Прозрачность", "chart.l4": "Качество",
+    "val.h3": "Экономия на одном проекте",
+    "val.p": "Сокращение сроков строительства на 2 месяца экономит 50–60 млн тенге накладных расходов — до 2% от стоимости объекта.",
+    "serv.tag": "Услуги",
+    "serv.title": "Два формата работы.",
+    "serv.1.label": "Аутсорс PMO",
+    "serv.1.t": "Полное управление проектом",
+    "serv.1.d": "Берём ваш проект под ключ. Сроки, бюджет, отчётность, оптимизация.",
+    "serv.1.l1": "ГПР и план техники", "serv.1.l2": "Контроль сроков", "serv.1.l3": "Контроль бюджета",
+    "serv.1.l4": "Дэшборд Power BI", "serv.1.l5": "Технадзор", "serv.1.l6": "Управление рисками",
+    "serv.2.label": "Консалтинг + внедрение",
+    "serv.2.t": "Построение PMO у вас",
+    "serv.2.d": "Внедряем инструменты, обучаем команду, передаём компетенцию.",
+    "serv.2.l1": "Аудит системы", "serv.2.l2": "Внедрение Primavera", "serv.2.l3": "Обучение команды",
+    "serv.2.l4": "Регламенты и шаблоны", "serv.2.l5": "Power BI дэшборды", "serv.2.l6": "База уроков PMO",
+    "tools.tag": "Стек",
+    "tools.title": "Мировые инструменты<br>+ свои разработки.",
+    "tool.1": "Планирование", "tool.2": "Аналитика", "tool.3": "Графики", "tool.4": "Документы",
+    "tool.5": "Калькулятор ГПР", "tool.5.tag": "★ Наше",
+    "tool.6": "Калькулятор техники", "tool.6.tag": "★ Наше",
+    "m.tag": "Процесс",
+    "m.title": "5 шагов от хаоса<br>к контролю.",
+    "m.1.t": "Аудит", "m.1.d": "Оценка проекта, ресурсов, рисков",
+    "m.2.t": "План", "m.2.d": "ГПР, бюджет, ВДЦ",
+    "m.3.t": "Внедрение", "m.3.d": "Primavera, Power BI, SharePoint",
+    "m.4.t": "Контроль", "m.4.d": "Еженедельный мониторинг",
+    "m.5.t": "Отчётность", "m.5.d": "Дэшборд, аналитика, прогноз",
+    "adv.tag": "Преимущества",
+    "adv.title": "Почему PROJECTUM.",
+    "adv.1.t": "10+ лет практики", "adv.1.d": "В крупнейшей стройкомпании Казахстана и ЦА.",
+    "adv.2.t": "Мировые стандарты", "adv.2.d": "Primavera, Power BI, SharePoint.",
+    "adv.3.t": "Свои калькуляторы", "adv.3.d": "Уникальные инструменты ГПР и техники.",
+    "adv.4.t": "Экономия 50–60 млн", "adv.4.d": "На одном проекте за счёт сроков.",
+    "adv.5.t": "Полная прозрачность", "adv.5.d": "Дэшборд в реальном времени.",
+    "adv.6.t": "Знание рынка КЗ", "adv.6.d": "Климат, логистика, подрядчики.",
+    "price.tag": "Начните с бесплатного",
+    "price.title": "Бесплатный аудит вашего проекта.",
+    "price.sub": "Проведём первичную оценку, дадим своё экспертное мнение по срокам и бюджету. Стоимость услуг — индивидуально под масштаб и задачу.",
+    "price.cta1": "Получить бесплатный аудит →",
+    "price.s1.t": "Бесплатная консультация",
+    "price.s1.d": "Обсудим ваш проект, оценим задачу",
+    "price.s2.t": "Экспертный аудит",
+    "price.s2.d": "Анализ проекта, рисков, конкретные рекомендации",
+    "price.s3.t": "Индивидуальное предложение",
+    "price.s3.d": "Стоимость под ваш масштаб и задачу",
+    "cnt.tag": "Контакты",
+    "cnt.title": "Обсудим<br>ваш проект.",
+    "cnt.sub": "Первичная консультация — бесплатно. Перезвоним в течение рабочего дня.",
+    "cnt.call": "Звонок",
+    "form.title": "Оставить заявку",
+    "form.sub": "Ответим в течение рабочего дня",
+    "form.name": "Имя", "form.phone": "Телефон", "form.type": "Тип проекта",
+    "form.t1": "Жилой комплекс", "form.t2": "Коммерческая недвижимость", "form.t3": "Промышленный объект",
+    "form.t4": "Частный объект", "form.t5": "Гос. объект", "form.t6": "Другое",
+    "form.submit": "Отправить →",
+    "form.note": "Согласие на обработку персональных данных",
+    "ft.tag": "Профессиональное управление строительными проектами. Казахстан.",
+    "ft.nav": "Навигация", "ft.contacts": "Контакты", "ft.office": "Офис",
+    "ft.city": "Астана, Казахстан", "ft.year": "Основано в 2026",
+    "ft.rights": "Все права защищены"
+  },
+  kk: {
+    "nav.about": "Компания", "nav.services": "Қызметтер", "nav.tools": "Құралдар",
+    "nav.method": "Процесс", "nav.contact": "Байланыс", "nav.cta": "Байланысу",
+    "hero.eyebrow": "Қазақстан · 2026-дан",
+    "hero.title": 'Мерзім. Бюджет.<br><span class="accent">Бақылауда.</span>',
+    "hero.sub": "Ірі мердігерлер деңгейіндегі құрылыс жобаларын кәсіби басқару — сіздің нысаныңыз үшін.",
+    "hero.cta1": "Кеңес алу →",
+    "dash.1": "Жоба барысы",
+    "dash.2": "Сыни жол",
+    "dash.3": "14 кезеңнің 12-сі мерзімінде",
+    "tkr.1": "Мерзімді бақылау", "tkr.2": "Бюджет бақылауы", "tkr.3": "Тәуекелдерді басқару",
+    "tkr.1b": "Мерзімді бақылау", "tkr.2b": "Бюджет бақылауы", "tkr.3b": "Тәуекелдерді басқару",
+    "founder.role": "Негізін қалаушы, PMO сарапшы",
+    "about.tag": "Компания туралы",
+    "about.title": 'Ірі құрылыстар тәжірибесі — <span>сіздің нысаныңызға.</span>',
+    "about.sub": "Қазақстан мен Орталық Азияның ірі құрылыс компаниясында 10+ жыл жоба басқару — ENR Top 250 Global Contractors тізіміндегі жалғыз.",
+    "stat.1": "жыл PMO тәжірибесі", "stat.2": "жобалар мерзімінен бұрын", "stat.3": "әлемдік деңгей",
+    "prob.tag": "Басқарусыз",
+    "prob.title": "Кәсіби PMO жоқ жобаларға<br>не болады.",
+    "prob.1": "мерзімге", "prob.1s": "Жоспарлау қателері",
+    "prob.2": "бюджетке", "prob.2s": "Өзіндік құн бақылауы жоқ",
+    "prob.3": "нысан = хаос", "prob.3s": "Басқару жоғалуы",
+    "prob.4": "мөлдірлік", "prob.4s": "Ауызша есептер",
+    "val.tag": "PROJECTUM-мен",
+    "val.title": 'Мерзім қысқарады.<br><span>Бюджет сақталады.</span>',
+    "chart.title": "Салыстыру: PMO-ға дейін және кейін",
+    "chart.bad": "PMO-сыз", "chart.good": "PMO-мен",
+    "chart.l1": "Мерзім", "chart.l2": "Бюджет", "chart.l3": "Мөлдірлік", "chart.l4": "Сапа",
+    "val.h3": "Бір жобадағы үнем",
+    "val.p": "Құрылыс мерзімін 2 айға қысқарту 50–60 млн теңге үстеме шығынды үнемдейді — нысан құнының 2%-ына дейін.",
+    "serv.tag": "Қызметтер",
+    "serv.title": "Жұмыстың екі форматы.",
+    "serv.1.label": "PMO аутсорсы",
+    "serv.1.t": "Жобаны толық басқару",
+    "serv.1.d": "Жобаңызды түгелдей аламыз. Мерзім, бюджет, есептілік, оңтайландыру.",
+    "serv.1.l1": "ӨЖГ және техника жоспары", "serv.1.l2": "Мерзім бақылауы", "serv.1.l3": "Бюджет бақылауы",
+    "serv.1.l4": "Power BI дэшборд", "serv.1.l5": "Техқадағалау", "serv.1.l6": "Тәуекелдерді басқару",
+    "serv.2.label": "Консалтинг + енгізу",
+    "serv.2.t": "Сізде PMO құру",
+    "serv.2.d": "Құралдарды енгіземіз, команданы үйретеміз, құзыреттілікті береміз.",
+    "serv.2.l1": "Жүйе аудиті", "serv.2.l2": "Primavera енгізу", "serv.2.l3": "Команданы оқыту",
+    "serv.2.l4": "Регламенттер мен шаблондар", "serv.2.l5": "Power BI дэшбордтар", "serv.2.l6": "PMO сабақтары базасы",
+    "tools.tag": "Стек",
+    "tools.title": "Әлемдік құралдар<br>+ жеке әзірлемелер.",
+    "tool.1": "Жоспарлау", "tool.2": "Талдау", "tool.3": "Кестелер", "tool.4": "Құжаттар",
+    "tool.5": "ӨЖГ калькуляторы", "tool.5.tag": "★ Біздікі",
+    "tool.6": "Техника калькуляторы", "tool.6.tag": "★ Біздікі",
+    "m.tag": "Процесс",
+    "m.title": "Хаостан бақылауға<br>5 қадам.",
+    "m.1.t": "Аудит", "m.1.d": "Жоба, ресурс, тәуекел бағалау",
+    "m.2.t": "Жоспар", "m.2.d": "ӨЖГ, бюджет, КБК",
+    "m.3.t": "Енгізу", "m.3.d": "Primavera, Power BI, SharePoint",
+    "m.4.t": "Бақылау", "m.4.d": "Апта сайынғы мониторинг",
+    "m.5.t": "Есептілік", "m.5.d": "Дэшборд, талдау, болжам",
+    "adv.tag": "Артықшылықтар",
+    "adv.title": "Неліктен PROJECTUM.",
+    "adv.1.t": "10+ жыл тәжірибе", "adv.1.d": "Қазақстан мен ОА ірі құрылыс компаниясында.",
+    "adv.2.t": "Әлемдік стандарттар", "adv.2.d": "Primavera, Power BI, SharePoint.",
+    "adv.3.t": "Жеке калькуляторлар", "adv.3.d": "ӨЖГ және техниканың бірегей құралдары.",
+    "adv.4.t": "50–60 млн үнем", "adv.4.d": "Мерзімнен бір жобада.",
+    "adv.5.t": "Толық мөлдірлік", "adv.5.d": "Нақты уақыттағы дэшборд.",
+    "adv.6.t": "ҚР нарығын білу", "adv.6.d": "Климат, логистика, мердігерлер.",
+    "price.tag": "Тегіннен бастаңыз",
+    "price.title": "Жобаңыздың тегін аудиті.",
+    "price.sub": "Алғашқы бағалау жүргіземіз, мерзім мен бюджет бойынша сарапшылық пікір береміз. Қызмет құны — көлем мен тапсырмаға қарай жеке есептеледі.",
+    "price.cta1": "Тегін аудит алу →",
+    "price.s1.t": "Тегін кеңес",
+    "price.s1.d": "Жобаңызды талқылаймыз, тапсырманы бағалаймыз",
+    "price.s2.t": "Сараптамалық аудит",
+    "price.s2.d": "Жоба мен тәуекелдерді талдау, нақты ұсыныстар",
+    "price.s3.t": "Жеке ұсыныс",
+    "price.s3.d": "Көлем мен тапсырмаға қарай құн",
+    "cnt.tag": "Байланыс",
+    "cnt.title": "Жобаңызды<br>талқылайық.",
+    "cnt.sub": "Бастапқы кеңес — тегін. Жұмыс күні ішінде қайта қоңырау шаламыз.",
+    "cnt.call": "Қоңырау",
+    "form.title": "Өтінім қалдыру",
+    "form.sub": "Жұмыс күні ішінде жауап береміз",
+    "form.name": "Есімі", "form.phone": "Телефон", "form.type": "Жоба түрі",
+    "form.t1": "Тұрғын үй кешені", "form.t2": "Коммерциялық жылжымайтын мүлік", "form.t3": "Өнеркәсіптік нысан",
+    "form.t4": "Жеке нысан", "form.t5": "Мемлекеттік нысан", "form.t6": "Басқа",
+    "form.submit": "Жіберу →",
+    "form.note": "Деректерді өңдеуге келісім",
+    "ft.tag": "Құрылыс жобаларын кәсіби басқару. Қазақстан.",
+    "ft.nav": "Навигация", "ft.contacts": "Байланыс", "ft.office": "Кеңсе",
+    "ft.city": "Астана, Қазақстан", "ft.year": "2026-да құрылған",
+    "ft.rights": "Барлық құқықтар қорғалған"
+  }
+};
+
+function setLang(lang) {
+  document.documentElement.lang = lang === "kk" ? "kk" : "ru";
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (dict[lang] && dict[lang][key] !== undefined) {
+      el.innerHTML = dict[lang][key];
+    }
+  });
+  document.querySelectorAll(".lang button").forEach(b => {
+    b.classList.toggle("active", b.dataset.lang === lang);
+  });
+}
+document.querySelectorAll(".lang button").forEach(btn => {
+  btn.addEventListener("click", () => setLang(btn.dataset.lang));
+});
+
+// Reveal on scroll
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add("in");
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+function submitForm() {
+  const name = document.querySelector('input[type="text"]').value.trim();
+  const phone = document.querySelector('input[type="tel"]').value.trim();
+  if (!name || !phone) {
+    alert(document.documentElement.lang === "kk" ? "Есім мен телефонды толтырыңыз" : "Заполните имя и телефон");
+    return;
+  }
+  alert(document.documentElement.lang === "kk"
+    ? "Рақмет! Жұмыс күні ішінде қайта қоңырау шаламыз."
+    : "Спасибо! Перезвоним в течение рабочего дня.");
+}
+</script>
+</body>
+</html>
